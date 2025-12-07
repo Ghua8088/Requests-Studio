@@ -26,7 +26,7 @@ Requests Studio is a desktop application for testing and interacting with APIs, 
 
 2. **Install Python dependencies**:
    ```bash
-   pip install -r requirements.txt
+   pytron install
    ```
 
 3. **Install frontend dependencies**:
@@ -46,7 +46,7 @@ Requests Studio is a desktop application for testing and interacting with APIs, 
 
 2. **Run the main application**:
    ```bash
-   python app.py
+   pytron run
    ```
 
 The application will launch as a desktop app using Pytron-kit.
@@ -55,21 +55,14 @@ The application will launch as a desktop app using Pytron-kit.
 
 To build a standalone executable:
 
-1. **Build the frontend**:
+* **Use Pytron's package to package the app for portable .exe**:
    ```bash
-   cd frontend
-   npm run build
-   cd ..
-   ```
-
-2. **Use PyInstaller to package the app**:
-   ```bash
-   pyinstaller Requests_Studio.spec
+   pytron package
    ```
 
 The built executable will be in the `dist/` directory.
 
-Alternatively, use Pytron CLI for packaging:
+Alternatively, use Pytron CLI for packaging for installable applications:
 ```bash
 pytron package --installer
 ```
@@ -87,16 +80,12 @@ pytron package --installer
 
 - `app.py`: Main Python entrypoint and backend logic.
 - `settings.json`: Application configuration.
+- `requirements.json`: Python dependencies.
 - `frontend/`: React-based frontend.
   - `src/`: Source code for components like `Postman.jsx`, `Request.jsx`, etc.
-- `requirements.txt`: Python dependencies.
 - `build/`: Build artifacts from PyInstaller.
 - `env/`: Virtual environment (if used).
 
 ## Contributing
 
 Contributions are welcome! Please fork the repository and submit a pull request.
-
-## License
-
-This project is licensed under the MIT License.
