@@ -1,0 +1,7 @@
+/env
+/dist
+/build
+*.spec
+*.log
+/__pycache__/
+*.exe

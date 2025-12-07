@@ -1,0 +1,12 @@
+{
+    "title": "Requests Studio",
+    "pytron_version": "0.2.1",
+    "frontend_framework": "react",
+    "width": 800,
+    "height": 600,
+    "resizable": true,
+    "frameless": false,
+    "easy_drag": true,
+    "url": "frontend/dist/index.html",
+    "icon": "Requests-studio.png"
+}
