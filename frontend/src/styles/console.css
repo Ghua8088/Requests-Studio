@@ -1,0 +1,107 @@
+/* ============================================================
+   CONSOLE — console.css
+   Bottom console/log drawer + WebSocket message input
+   ============================================================ */
+
+.console-drawer {
+  height: 230px;
+  background-color: var(--bg-sidebar);
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transition: height var(--duration-normal) var(--ease-out);
+}
+
+/* Header row */
+.console-header,
+.console-drawer .response-header {
+  padding: 0 var(--space-4);
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+/* Log list */
+.console-logs {
+  flex: 1;
+  padding: 8px var(--space-3);
+  overflow-y: auto;
+  font-family: 'Fira Code', 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* Log entry row */
+.log-entry,
+.console-log {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: 2px 0;
+  border-radius: var(--radius-xs);
+}
+
+.log-meta,
+.log-time {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  min-width: 76px;
+  flex-shrink: 0;
+}
+
+.log-msg {
+  flex: 1;
+  word-break: break-all;
+}
+
+/* Direction colouring */
+.log-entry.in  .log-msg,
+.console-log.in .log-msg { color: var(--success); }
+
+.log-entry.out  .log-msg,
+.console-log.out .log-msg { color: var(--primary); }
+
+.log-entry.err  .log-msg,
+.console-log.err .log-msg { color: var(--danger); }
+
+.log-entry.info .log-msg,
+.console-log.info .log-msg { color: var(--text-secondary); }
+
+/* ── WebSocket message input bar ── */
+.console-input-bar {
+  padding: 8px var(--space-3);
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.console-input {
+  flex: 1;
+  height: 34px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  padding: 0 10px;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.82rem;
+  outline: none;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.console-input:focus {
+  border-color: var(--primary);
+}

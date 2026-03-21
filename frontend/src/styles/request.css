@@ -1,0 +1,444 @@
+/* ============================================================
+   REQUEST — request.css
+   Address bar, config tabs (params/auth/headers/body), tables
+   ============================================================ */
+
+/* ── Address bar row ── */
+.address-bar,
+.address-bar-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: nowrap;
+}
+
+.url-group {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 0;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: border-color var(--duration-fast) var(--ease-out),
+              box-shadow var(--duration-fast) var(--ease-out);
+  background: var(--bg-input);
+}
+
+.url-group:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-dim);
+}
+
+/* ── HTTP Method select ── */
+.method-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--bg-sidebar);
+  border: none;
+  border-right: 1px solid var(--border-color);
+  color: var(--primary);
+  font-weight: 900;
+  padding: 0 14px;
+  height: 44px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  outline: none;
+  letter-spacing: 0.03em;
+  min-width: 80px;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.method-select:focus {
+  background: var(--bg-hover);
+}
+
+/* ── URL input ── */
+.url-input,
+.url-input-container input {
+  flex: 1;
+  height: 44px;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  padding: 0 var(--space-4);
+  font-family: 'Fira Code', 'JetBrains Mono', monospace;
+  font-size: 0.88rem;
+  outline: none;
+  width: 100%;
+}
+
+.url-input-container {
+  flex: 1;
+  display: flex;
+}
+
+/* ── Send button ── */
+.send-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 24px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(157, 78, 221, 0.38);
+  transition: transform var(--duration-fast) var(--ease-out),
+              box-shadow var(--duration-fast) var(--ease-out);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.send-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(157, 78, 221, 0.52);
+}
+
+.send-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 10px rgba(157, 78, 221, 0.3);
+}
+
+.send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ── Save button ── */
+.save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 18px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out),
+              border-color var(--duration-fast) var(--ease-out),
+              color var(--duration-fast) var(--ease-out);
+  flex-shrink: 0;
+}
+
+.save-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+}
+
+/* ── Icon buttons ── */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  padding: 7px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out),
+              color var(--duration-fast) var(--ease-out),
+              border-color var(--duration-fast) var(--ease-out);
+  font-size: 0.8rem;
+  font-weight: 700;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.icon-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--border-hover);
+}
+
+/* Legacy alias */
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out),
+              color var(--duration-fast) var(--ease-out);
+}
+
+.icon-button:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.icon-btn.sm,
+.icon-button.sm {
+  padding: 4px;
+}
+
+/* ── Request config tab bar ── */
+.req-config-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 0;
+}
+
+.req-config-tab {
+  padding: 8px 14px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: none;
+  border: none;
+  transition: color var(--duration-fast) var(--ease-out),
+              background var(--duration-fast) var(--ease-out);
+  position: relative;
+}
+
+.req-config-tab:hover {
+  color: var(--text-secondary);
+  background: var(--bg-hover);
+}
+
+.req-config-tab.active {
+  color: var(--primary);
+}
+
+.req-config-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--primary);
+  border-radius: 99px;
+}
+
+/* ── Config / panel containers ── */
+.config-container,
+.response-container {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel);
+  display: flex;
+  flex-direction: column;
+  min-height: 220px;
+  overflow: hidden;
+}
+
+.config-header,
+.response-header {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--border-color);
+  background: rgba(255, 255, 255, 0.012);
+  flex-shrink: 0;
+}
+
+/* Tab handles within config header */
+.config-tab,
+.resp-tab {
+  padding: 0 18px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color var(--duration-fast), border-color var(--duration-fast);
+}
+
+.config-tab:hover,
+.resp-tab:hover {
+  color: var(--text-secondary);
+}
+
+.config-tab.active,
+.resp-tab.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+  background: rgba(157, 78, 221, 0.05);
+}
+
+.config-content,
+.response-body {
+  padding: var(--space-5);
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* ── Params table ── */
+.params-table,
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.params-table th,
+.data-table th {
+  text-align: left;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.params-table td,
+.data-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.035);
+}
+
+.params-table input,
+.data-table input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  padding: 4px 4px;
+}
+
+.params-table input:focus,
+.data-table input:focus {
+  box-shadow: none;
+  border-color: transparent;
+  border-bottom: 1px solid var(--primary);
+}
+
+/* ── Code / body editor ── */
+.code-editor {
+  width: 100%;
+  min-height: 160px;
+  background: #06060a;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  color: #e0e0f0;
+  padding: var(--space-4);
+  font-family: 'Fira Code', 'JetBrains Mono', monospace;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.code-editor:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-dim);
+}
+
+/* ── Auth panel ── */
+.auth-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.auth-config {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-row label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.form-row input,
+.form-row select {
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 10px var(--space-4);
+  border-radius: var(--radius-md);
+}
+
+/* ── Loader spinner ── */
+.loader {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+/* ── Params panel ── */
+.params-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ── Advanced options bar ── */
+.advanced-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 8px var(--space-4);
+  background: var(--bg-panel);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  flex-wrap: wrap;
+}
+
+.advanced-bar label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.advanced-bar input[type='number'] {
+  width: 64px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+}

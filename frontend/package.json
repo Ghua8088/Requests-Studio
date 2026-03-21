@@ -12,7 +12,8 @@
   "dependencies": {
     "lucide-react": "^0.556.0",
     "prismjs": "^1.30.0",
-    "pytron-client": "^0.1.6",
+    "pytron-client": "^0.1.8",
+    "pytron-ui": "^0.1.5",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

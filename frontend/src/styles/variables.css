@@ -1,0 +1,80 @@
+/* ============================================================
+   DESIGN TOKENS — variables.css
+   All CSS custom properties / theme tokens live here.
+   ============================================================ */
+
+:root {
+  /* ── Surfaces ── */
+  --bg-app:          #030303;
+  --bg-sidebar:      #0c0c0f;
+  --bg-panel:        #111116;
+  --bg-input:        #0d0d11;
+  --bg-hover:        rgba(255, 255, 255, 0.032);
+  --bg-active:       rgba(157, 78, 221, 0.10);
+
+  /* ── Borders ── */
+  --border-color:    #1e1e26;
+  --border-hover:    #2e2e3a;
+  --border-focus:    var(--primary);
+
+  /* ── Text ── */
+  --text-primary:    #f0f0f5;
+  --text-secondary:  #9090a8;
+  --text-muted:      #505060;
+
+  /* ── Brand / Accent ── */
+  --primary:         #9d4edd;
+  --primary-hover:   #7b2cbf;
+  --primary-dim:     rgba(157, 78, 221, 0.15);
+  --accent:          #ff9e00;
+
+  /* ── Semantic ── */
+  --success:         #00f5d4;
+  --warning:         #fee440;
+  --danger:          #f15bb5;
+  --info:            #38bdf8;
+
+  /* ── Method colors ── */
+  --method-get:      #00f5d4;
+  --method-post:     #9d4edd;
+  --method-put:      #ff9e00;
+  --method-patch:    #bc8cff;
+  --method-delete:   #f15bb5;
+  --method-options:  #606070;
+
+  /* ── Radii ── */
+  --radius-xs:  3px;
+  --radius-sm:  6px;
+  --radius-md:  10px;
+  --radius-lg:  16px;
+  --radius-xl:  22px;
+
+  /* ── Shadows ── */
+  --shadow-sm:  0 2px 6px rgba(0, 0, 0, 0.30);
+  --shadow-md:  0 8px 28px rgba(0, 0, 0, 0.50);
+  --shadow-lg:  0 16px 48px rgba(0, 0, 0, 0.65);
+  --glow-primary: 0 0 18px rgba(157, 78, 221, 0.35);
+
+  /* ── Glass / frosted ── */
+  --glass-bg:     rgba(12, 12, 16, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.055);
+
+  /* ── Motion ── */
+  --ease-out:    cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.18, 0.89, 0.32, 1.28);
+  --duration-fast:   150ms;
+  --duration-normal: 250ms;
+  --duration-slow:   400ms;
+
+  /* ── Spacing ── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* ── Sidebar ── */
+  --sidebar-width:     268px;
+  --sidebar-collapsed: 52px;
+}

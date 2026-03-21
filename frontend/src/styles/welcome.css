@@ -1,0 +1,168 @@
+/* ============================================================
+   WELCOME BOARD — welcome.css
+   Landing page / Empty tab state
+   ============================================================ */
+
+.welcome-board {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-app);
+  background-image: radial-gradient(circle at 50% 50%, rgba(157, 78, 221, 0.12) 0%, transparent 70%);
+  animation: welcomeFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow-y: auto;
+  padding: var(--space-6);
+}
+
+.welcome-content {
+  max-width: 860px;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.welcome-header {
+  animation: slideDown 0.6s var(--ease-out) forwards;
+}
+
+.welcome-header h1 {
+  font-size: 2.8rem;
+  font-weight: 900;
+  margin-bottom: 12px;
+  letter-spacing: -0.04em;
+  background: linear-gradient(135deg, #ffffff 30%, #a0a0b0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.welcome-header p {
+  color: var(--text-secondary);
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.welcome-logo {
+  margin-bottom: 24px;
+}
+
+.zap-icon {
+  color: var(--primary);
+  filter: drop-shadow(0 0 12px rgba(157, 78, 221, 0.4));
+}
+
+.welcome-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+  animation: cardsUp 0.7s var(--ease-out) 0.1s both;
+}
+
+.welcome-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 32px 24px;
+  cursor: pointer;
+  transition: all 0.35s var(--ease-out);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.welcome-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at top right, rgba(255, 255, 255, 0.04), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.welcome-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--primary);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--primary-dim);
+  background: rgba(157, 78, 221, 0.03);
+}
+
+.welcome-card:hover::before {
+  opacity: 1;
+}
+
+.card-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+  transition: transform 0.3s var(--ease-spring);
+}
+
+.welcome-card:hover .card-icon {
+  transform: scale(1.1);
+}
+
+.card-icon.request { background: rgba(0, 245, 212, 0.08); color: var(--method-get); }
+.card-icon.collection { background: rgba(157, 78, 221, 0.08); color: var(--primary); }
+.card-icon.environment { background: rgba(255, 158, 0, 0.08); color: var(--accent); }
+
+.card-text h3 {
+  font-size: 1.3rem;
+  margin-bottom: 6px;
+  font-weight: 850;
+  color: var(--text-primary);
+}
+
+.card-text p {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.welcome-footer {
+  margin-top: 24px;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+  animation: fadeIn 0.8s ease 0.3s both;
+}
+
+.welcome-footer kbd {
+  background: rgba(255, 255, 255, 0.06);
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  font-family: 'Fira Code', monospace;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  font-weight: 800;
+  margin: 0 4px;
+}
+
+@keyframes welcomeFadeIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cardsUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}

@@ -1,12 +1,17 @@
 {
     "title": "Requests Studio",
-    "pytron_version": "0.2.1",
+    "pytron_version": "0.3.14",
     "frontend_framework": "react",
-    "width": 800,
-    "height": 600,
-    "resizable": true,
-    "frameless": false,
-    "easy_drag": true,
+    "dimensions": [
+        800,
+        600
+    ],
+    "frameless": true,
     "url": "frontend/dist/index.html",
-    "icon": "Requests-studio.png"
+    "icon": "Requests-studio.ico",
+    "debug": true,
+    "author": "Ghua8088",
+    "version": "1.0.1",
+    "description": "A brief description of your app",
+    "copyright": "Copyright \u00a9 2026 Ghua8088"
 }

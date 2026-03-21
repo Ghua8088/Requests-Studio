@@ -1,0 +1,158 @@
+/* ============================================================
+   TOP NAV / TABS — topnav.css
+   Tab bar, environment selector, protocol selector row
+   ============================================================ */
+
+/* ── Tab bar wrapper ── */
+.top-nav {
+  height: 42px;
+  background-color: var(--bg-sidebar);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: stretch;
+  padding: 0;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+/* Legacy alias used by Request.jsx */
+.top-bar {
+  height: 42px;
+  background-color: var(--bg-sidebar);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: stretch;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+/* ── Scrollable tabs container ── */
+.tabs-container,
+.request-tabs {
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 0;
+}
+
+.tabs-container::-webkit-scrollbar,
+.request-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Individual tab ── */
+.nav-tab,
+.request-tab {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px;
+  min-width: 110px;
+  max-width: 170px;
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-right: 1px solid var(--border-color);
+  position: relative;
+  transition: background var(--duration-fast) var(--ease-out),
+              color var(--duration-fast) var(--ease-out);
+  user-select: none;
+  overflow: hidden;
+}
+
+.nav-tab:hover,
+.request-tab:hover {
+  background: var(--bg-hover);
+  color: var(--text-secondary);
+}
+
+.nav-tab.active,
+.request-tab.active {
+  background: var(--bg-app);
+  color: var(--text-primary);
+  box-shadow: inset 0 -2px 0 var(--primary);
+}
+
+.tab-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  flex: 1;
+}
+
+/* ── Status Dots ── */
+.status-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  margin-top: 1px;
+}
+
+.status-dot.green { background: var(--success); box-shadow: 0 0 6px var(--success); }
+.status-dot.yellow { background: var(--warning); box-shadow: 0 0 6px var(--warning); }
+.status-dot.red { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
+.status-dot.blue { background: var(--info); box-shadow: 0 0 8px var(--info); animation: dotPulse 1.5s infinite var(--ease-out); }
+.status-dot.grey { background: var(--text-muted); }
+
+@keyframes dotPulse {
+  0% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); opacity: 0.8; }
+}
+
+/* Close X on tabs */
+.close-tab {
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+  padding: 2px;
+  border-radius: var(--radius-xs);
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.nav-tab:hover .close-tab,
+.request-tab:hover .close-tab {
+  opacity: 1;
+}
+
+.close-tab:hover {
+  background: var(--danger);
+  color: #fff;
+}
+
+/* ── Environment selector (right of tabs) ── */
+.env-selector {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-left: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.env-dropdown {
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  cursor: pointer;
+  appearance: none;
+  padding-right: 24px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%239090a8'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.env-dropdown:focus {
+  border-color: var(--primary);
+}

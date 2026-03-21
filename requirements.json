@@ -1,6 +1,12 @@
 {
     "dependencies": [
-        "pytron-kit",
+        "grpc-requests",
+        "grpcio-tools==1.78.0",
+        "grpcio==1.78.0",
+        "mitmproxy==12.2.1",
+        "psutil==7.2.2",
+        "pytron-kit==0.3.14.post2",
         "requests"
-    ]
+    ],
+    "plugins": []
 }

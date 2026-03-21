@@ -1,0 +1,305 @@
+/* ============================================================
+   SIDEBAR — sidebar.css
+   ============================================================ */
+
+.sidebar {
+  width: var(--sidebar-width);
+  background-color: var(--bg-sidebar);
+  border-right: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transition: width var(--duration-slow) var(--ease-out);
+  overflow: hidden;
+}
+
+/* Collapsed state — BEM modifier on the element itself */
+.sidebar--collapsed {
+  width: var(--sidebar-collapsed);
+}
+
+.sidebar--collapsed .sidebar-tabs,
+.sidebar--collapsed .sidebar-content,
+.sidebar--collapsed .sidebar-logo {
+  display: none;
+}
+
+/* ── Header ── */
+.sidebar-header {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-3) 0 var(--space-4);
+  border-bottom: 1px solid var(--border-color);
+  min-height: 56px;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+/* ── Toggle button ── */
+.sidebar-toggle {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition: color var(--duration-fast), transform var(--duration-normal) var(--ease-out);
+}
+
+.sidebar-toggle:hover { color: var(--text-primary); }
+.sidebar-toggle--collapsed { margin: 0 auto; }
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 900;
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.sidebar-logo span {
+  background: linear-gradient(100deg, #fff 30%, var(--primary));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ── Collapsed: icon-only nav ── */
+.sidebar-icon-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-3) 0;
+  gap: var(--space-1);
+}
+
+.sidebar-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out),
+              color var(--duration-fast) var(--ease-out);
+}
+
+.sidebar-icon-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.sidebar-icon-btn.active {
+  background: var(--primary-dim);
+  color: var(--primary);
+}
+
+/* ── Search bar ── */
+.sidebar-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px var(--space-4);
+  border-bottom: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.sidebar-search-icon {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.sidebar-search-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  outline: none;
+  padding: 0;
+  min-width: 0;
+}
+
+.sidebar-search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.sidebar-search-input:focus {
+  box-shadow: none;
+  border-color: transparent;
+}
+
+/* ── Tabs ── */
+.sidebar-tabs {
+  display: flex;
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--border-color);
+  gap: 20px;
+  flex-shrink: 0;
+}
+
+.sidebar-tab {
+  padding: 10px 0;
+  cursor: pointer;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  position: relative;
+  transition: color var(--duration-fast) var(--ease-out);
+  user-select: none;
+}
+
+.sidebar-tab:hover {
+  color: var(--text-secondary);
+}
+
+.sidebar-tab.active {
+  color: var(--primary);
+}
+
+.sidebar-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--primary);
+  border-radius: 99px 99px 0 0;
+}
+
+/* ── Scrollable list ── */
+.sidebar-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 0;
+}
+
+/* ── Collection items ── */
+.collection-group {
+  margin-bottom: 4px;
+}
+
+.collection-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px var(--space-4);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out),
+              color var(--duration-fast) var(--ease-out);
+  user-select: none;
+}
+
+.collection-item:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.folder-icon {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+/* ── History items ── */
+.history-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.history-date-group {
+  padding: 6px var(--space-4) 4px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 8px var(--space-4);
+  cursor: pointer;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  transition: background var(--duration-fast) var(--ease-out);
+  overflow: hidden;
+}
+
+.history-item:hover {
+  background: var(--bg-hover);
+}
+
+.history-item.active {
+  background: var(--bg-active);
+  border-left: 2px solid var(--primary);
+}
+
+.url-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.badge {
+  font-size: 0.68rem;
+  font-weight: 900;
+  min-width: 48px;
+  text-align: left;
+  flex-shrink: 0;
+}
+
+/* ── Clear / New buttons inside sidebar ── */
+.clear-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px var(--space-4);
+  padding: 7px var(--space-3);
+  width: calc(100% - 32px);
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--danger);
+  background: rgba(241, 91, 181, 0.07);
+  border: 1px solid rgba(241, 91, 181, 0.18);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out);
+}
+
+.clear-btn:hover {
+  background: rgba(241, 91, 181, 0.14);
+}
+
+/* Inline new-collection input */
+.new-collection-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: var(--space-3) var(--space-4);
+}
+
+.new-collection-row input {
+  flex: 1;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+}
