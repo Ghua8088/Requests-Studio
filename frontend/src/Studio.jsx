@@ -12,6 +12,7 @@ import { Sidebar } from './components/Sidebar'
 import { AddressBar } from './components/AddressBar'
 import { RequestConfig } from './components/RequestConfig'
 import { WelcomeBoard } from './components/WelcomeBoard'
+import { CodeGeneratorModal } from './components/CodeGeneratorModal'
 
 const METHOD_COLORS = {
   GET: '#00f5d4',    // Success/Emerald
@@ -81,8 +82,20 @@ export default function Studio() {
 
 
   // --- State ---
-  const [tabs, setTabs] = useState(() => [createNewTab()])
-  const [activeTabIndex, setActiveTabIndex] = useState(0)
+  const [tabs, setTabs] = useState(() => {
+    try {
+      const saved = localStorage.getItem('requests_studio_tabs')
+      if (saved) return JSON.parse(saved)
+    } catch {}
+    return [createNewTab()]
+  })
+  const [activeTabIndex, setActiveTabIndex] = useState(() => {
+    try {
+      const saved = localStorage.getItem('requests_studio_active_tab')
+      if (saved) return parseInt(saved) || 0
+    } catch {}
+    return 0
+  })
   const [collections, setCollections] = useState([])
   const [environments, setEnvironments] = useState([])
   const [activeEnvId, setActiveEnvId] = useState(null)
@@ -97,6 +110,7 @@ export default function Studio() {
   const [activeModal, setActiveModal] = useState(null) // { title, label, value, onConfirm }
   const [showSaveModal, setShowSaveModal] = useState(false)
   const [showLoadModal, setShowLoadModal] = useState(false)
+  const [showCodeModal, setShowCodeModal] = useState(false)
   const [loadOptions, setLoadOptions] = useState({ count: 50, concurrency: 10 })
   const [loadResults, setLoadResults] = useState(null)
   const [loadRunning, setLoadRunning] = useState(false)
@@ -124,17 +138,28 @@ export default function Studio() {
         const active = loadedEnvs.find(e => e.is_active)
         if (active) setActiveEnvId(active.id)
 
-        setTabs([createNewTab()])
+        // Check if proxy is active
+        pytron.is_proxy_running && pytron.is_proxy_running().then(setIsProxyActive).catch(() => {})
 
         pytron.on('request_captured', (data) => {
           setCapturedRequests(prev => [data, ...prev].slice(0, 100))
         })
       } catch (err) {
-        setTabs([createNewTab()])
+        if (!localStorage.getItem('requests_studio_tabs')) {
+          setTabs([createNewTab()])
+        }
       }
     }
     init()
   }, [])
+
+  useEffect(() => {
+    localStorage.setItem('requests_studio_tabs', JSON.stringify(tabs))
+  }, [tabs])
+
+  useEffect(() => {
+    localStorage.setItem('requests_studio_active_tab', activeTabIndex)
+  }, [activeTabIndex])
 
   const activeEnv = useMemo(() => environments.find(e => e.id === activeEnvId), [environments, activeEnvId])
 
@@ -537,10 +562,11 @@ export default function Studio() {
                 curlCopied={curlCopied}
                 setShowSaveModal={setShowSaveModal}
                 setShowLoadModal={setShowLoadModal}
+                setShowCodeModal={setShowCodeModal}
                 METHOD_COLORS={METHOD_COLORS}
               />
 
-              <RequestConfig 
+              <RequestConfig
                 activeTab={activeTab}
                 updateActiveTab={updateActiveTab}
                 sendWSMessage={sendWSMessage}

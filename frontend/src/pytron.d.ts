@@ -29,6 +29,7 @@ declare module 'pytron-client' {
      */
     log(message: string): Promise<void>;
 
+    __pytron_event__(name: any, data: any): Promise<any>;
     /**
      * Opens a URL or file path in the default system browser/handler.
      */
@@ -40,29 +41,55 @@ declare module 'pytron-client' {
     /**
      * Copies text to the system clipboard.
      */
-    clipboard_write_text(text: string): Promise<any>;
+    clipboard_write_text(text: string): Promise<boolean>;
     /**
      * Returns text from the system clipboard.
      */
-    clipboard_read_text(): Promise<any>;
+    clipboard_read_text(): Promise<string>;
     /**
      * Returns hardware and OS information.
      */
-    system_get_info(): Promise<any>;
+    system_get_info(): Promise<Record<string, any>>;
+    /**
+     * Forces rounded or square corners on Windows 11.
+     */
+    window_set_curvature(preference: any): Promise<any>;
+    /**
+     * Sets the window border color on supported platforms.
+     */
+    window_set_border_color(color_hex: string): Promise<any>;
+    /**
+     * Sets the window background material (Windows 11).
+     * Options: 'mica', 'acrylic', 'tabbed', 'none'
+     */
+    window_set_background_material(material: string): Promise<any>;
+    /**
+     * Helper to enable/disable Mica effect on Windows 11.
+     */
+    window_set_mica_effect(enable: boolean): Promise<any>;
     /**
      * Sets a value in the persistent store.
      */
-    store_set(key: any, value: any): Promise<any>;
+    store_set(key: string, value: any): Promise<any>;
     /**
      * Gets a value from the persistent store.
      */
-    store_get(key: any, default: any): Promise<any>;
+    store_get(key: string, default_: any): Promise<any>;
     /**
      * Removes a key from the persistent store.
      */
-    store_delete(key: any): Promise<any>;
+    store_delete(key: string): Promise<boolean>;
+    /**
+     * Quits the application.
+     */
     app_quit(): Promise<any>;
+    /**
+     * Shows all application windows.
+     */
     app_show(): Promise<any>;
+    /**
+     * Hides all application windows.
+     */
     app_hide(): Promise<any>;
     app_is_visible(): Promise<any>;
     /**
@@ -85,12 +112,12 @@ declare module 'pytron-client' {
      * Toggles the Pytron Inspector window.
      */
     app_toggle_inspector(): Promise<any>;
+    /**
+     * Opens developer tools for the primary window when supported.
+     */
+    app_open_devtools(): Promise<any>;
     minimize(): Promise<any>;
     toggle_maximize(): Promise<any>;
-    /**
-     * Closes the window.
-     * If 'close_to_tray' config is True and force is False, it just hides the window.
-     */
     close(force: any): Promise<any>;
     hide(): Promise<any>;
     show(): Promise<any>;

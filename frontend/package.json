@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@monaco-editor/react": "^4.7.0",
     "lucide-react": "^0.556.0",
     "prismjs": "^1.30.0",
     "pytron-client": "^0.1.8",

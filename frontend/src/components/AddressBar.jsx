@@ -9,6 +9,7 @@ export const AddressBar = ({
   curlCopied,
   setShowSaveModal,
   setShowLoadModal,
+  setShowCodeModal,
   METHOD_COLORS
 }) => {
   return (
@@ -42,8 +43,8 @@ export const AddressBar = ({
       <button className="icon-button" onClick={() => setShowLoadModal(true)} title="Load Test (Concurrent Requests)">
         <Zap size={18} />
       </button>
-      <button className="icon-button" onClick={copyAsCurl} title={curlCopied ? 'Copied!' : 'Copy as cURL'} style={{ color: curlCopied ? 'var(--success)' : undefined }}>
-        {curlCopied ? <Check size={18} /> : <Code size={18} />}
+      <button className="icon-button" onClick={() => setShowCodeModal(true)} title="Generate Code Snippet">
+        <Code size={18} />        
       </button>
       <button className="icon-button" onClick={() => setShowSaveModal(true)} title="Save"><Save size={20} /></button>
     </div>

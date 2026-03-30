@@ -5,34 +5,74 @@ from core.utils import substitute_variables
 from core.requests_engine import send_request_advanced, run_load_test, send_request as sr_base
 from core.interceptor import start_proxy as sp_base, stop_proxy as stp_base, is_proxy_running
 from core.server_studio import ServerStudio
+from core.models import Collection, Environment, HistoryItem, RequestPayload, AdvancedRequestPayload, LoadTestPayload, ScriptPayload, GrpcPayload
+from pydantic import validate_call, ValidationError
 
 logger = logging.getLogger('requests_wrapper')
 
 def register_handlers(app):
     server_studio = ServerStudio(app)
     
+    # Register Models for Documentation
+    app.register_model(RequestPayload)
+    app.register_model(AdvancedRequestPayload)
+    app.register_model(LoadTestPayload)
+    app.register_model(Collection)
+    app.register_model(Environment)
+    app.register_model(HistoryItem)
+    app.register_model(ScriptPayload)
+    app.register_model(GrpcPayload)
+    
     # Storage
-    app.expose(get_collections)
-    app.expose(save_collection)
-    app.expose(delete_collection)
-    app.expose(get_environments)
-    app.expose(save_environment)
-    app.expose(delete_environment)
-    app.expose(get_history)
-    app.expose(add_history)
-    app.expose(clear_history)
-    app.expose(delete_history_item)
+    app.expose(validate_call(get_collections))
+    app.expose(validate_call(save_collection))
+    app.expose(validate_call(delete_collection))
+    app.expose(validate_call(get_environments))
+    app.expose(validate_call(save_environment))
+    app.expose(validate_call(delete_environment))
+    app.expose(validate_call(get_history))
+    app.expose(validate_call(add_history))
+    app.expose(validate_call(clear_history))
+    app.expose(validate_call(delete_history_item))
 
     # Utilities
     app.expose(substitute_variables)
     
     # Request Engine
-    def send_request_advanced_handler(*args, **kwargs):
-        kwargs['is_proxy_active'] = is_proxy_running()
-        return send_request_advanced(*args, **kwargs)
+    @app.expose(name="send_request")
+    def send_request_handler(method="GET", url="", headers="", body="", params=""):
+        try:
+            payload = RequestPayload(method=method, url=url, headers=headers, body=body, params=params)
+            return sr_base(payload)
+        except ValidationError as e:
+            return {'ok': False, 'error': f"Validation Error: {str(e)}"}
+
+    @app.expose(name="send_request_advanced")
+    def send_request_advanced_handler(method="GET", url="", headers="", body="", params="", 
+                                       timeout=30.0, allow_redirects=True, max_retries=0, 
+                                       raise_for_status=False):
+        try:
+            is_proxy_active = is_proxy_running()
+            payload = AdvancedRequestPayload(
+                method=method, url=url, headers=headers, body=body, params=params,
+                timeout=timeout, allow_redirects=allow_redirects, 
+                max_retries=max_retries, raise_for_status=raise_for_status,
+                is_proxy_active=is_proxy_active
+            )
+            return send_request_advanced(payload)
+        except ValidationError as e:
+            return {'ok': False, 'error': f"Validation Error: {str(e)}"}
     
-    app.expose(send_request_advanced_handler, name="send_request_advanced")
-    app.expose(run_load_test)
+    @app.expose(name="run_load_test")
+    def run_load_test_handler(method="GET", url="", headers="", body="", params="", count=10, concurrency=5):
+        try:
+            payload = LoadTestPayload(
+                method=method, url=url, headers=headers, body=body, params=params,
+                count=count, concurrency=concurrency
+            )
+            return run_load_test(payload)
+        except ValidationError as e:
+            return {'ok': False, 'error': f"Validation Error: {str(e)}"}
     
     # Proxy
     def start_proxy_handler(port=8080):
@@ -54,37 +94,48 @@ def register_handlers(app):
         logs = []
         def custom_print(*args): logs.append(" ".join(map(str, args)))
         
-        exec_globals = {
-            'headers': context.get('headers', {}),
-            'params': context.get('params', {}),
-            'body': context.get('body', ''),
-            'variables': context.get('variables', {}),
-            'response': context.get('response', {}),
-            'print': custom_print,
-            'json': json,
-            'requests': requests
-        }
         try:
-            exec(script, exec_globals)
-            context.update({
+            payload = ScriptPayload(script=script, context=context)
+            s = payload.script
+            c = payload.context
+
+            exec_globals = {
+                '__builtins__': {},
+                'headers': c.get('headers', {}),
+                'params': c.get('params', {}),
+                'body': c.get('body', ''),
+                'variables': c.get('variables', {}),
+                'response': c.get('response', {}),
+                'print': custom_print,
+                'json': json,
+                'requests': requests
+            }
+            exec(s, exec_globals)
+            c.update({
                 'headers': exec_globals['headers'],
                 'params': exec_globals['params'],
                 'body': exec_globals['body'],
                 'variables': exec_globals['variables'],
                 'logs': logs, 'success': True
             })
+            return c
+        except ValidationError as e:
+            return {'error': f"Validation Error: {str(e)}", 'logs': logs, 'success': False}
         except Exception as e:
-            context.update({'error': str(e), 'logs': logs, 'success': False})
-        return context
+            return {'error': str(e), 'logs': logs, 'success': False}
 
     @app.expose
-    def send_grpc_request(url: str, method: str, data: str):
+    def send_grpc_request(url: str, method: str, data: str = ""):
         try:
+            payload = GrpcPayload(url=url, method=method, data=data)
             from grpc_requests import Client
-            if '://' in url: url = url.split('://')[1]
-            client = Client.get_by_endpoint(url)
-            payload = json.loads(data) if data else {}
-            result = client.request(method, payload)
+            u = payload.url
+            if '://' in u: u = u.split('://')[1]
+            client = Client.get_by_endpoint(u)
+            data_dict = json.loads(payload.data) if payload.data else {}
+            result = client.request(payload.method, data_dict)
             return {'ok': True, 'status_code': 200, 'json': result, 'text': json.dumps(result, indent=2)}
+        except ValidationError as e:
+            return {'ok': False, 'error': f"Validation Error: {str(e)}"}
         except Exception as e:
             return {'ok': False, 'error': str(e)}

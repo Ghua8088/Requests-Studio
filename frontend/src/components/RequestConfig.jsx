@@ -1,5 +1,6 @@
 import React from 'react'
 import { KeyValueTable } from './Shared'
+import Editor from '@monaco-editor/react'
 
 export const RequestConfig = ({ activeTab, updateActiveTab, sendWSMessage }) => {
   if (!activeTab) return null
@@ -23,7 +24,13 @@ export const RequestConfig = ({ activeTab, updateActiveTab, sendWSMessage }) => 
               <option value="bearer">Bearer Token</option>
               <option value="basic">Basic Auth</option>
             </select>
-            {activeTab.auth.type !== 'none' && <input style={{ marginTop: 12 }} placeholder="Token / Pass" value={activeTab.auth.config.token || ''} onChange={e => updateActiveTab({ auth: { ...activeTab.auth, config: { token: e.target.value } } })} />}
+            {activeTab.auth.type === 'bearer' && <input style={{ marginTop: 12 }} placeholder="Token" value={activeTab.auth.config.token || ''} onChange={e => updateActiveTab({ auth: { ...activeTab.auth, config: { ...activeTab.auth.config, token: e.target.value } } })} />}
+            {activeTab.auth.type === 'basic' && (
+              <div style={{ display: 'flex', gap: 12, marginTop: 12 }}>
+                <input style={{ flex: 1 }} placeholder="Username" value={activeTab.auth.config.user || ''} onChange={e => updateActiveTab({ auth: { ...activeTab.auth, config: { ...activeTab.auth.config, user: e.target.value } } })} />
+                <input style={{ flex: 1 }} type="password" placeholder="Password" value={activeTab.auth.config.pass || ''} onChange={e => updateActiveTab({ auth: { ...activeTab.auth, config: { ...activeTab.auth.config, pass: e.target.value } } })} />
+              </div>
+            )}
           </div>
         )}
         {activeTab.activeSubTab === 'body' && (
@@ -42,34 +49,41 @@ export const RequestConfig = ({ activeTab, updateActiveTab, sendWSMessage }) => 
             </div>
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
               {activeTab.bodyType === 'json' ? (
-                <textarea 
-                  className="code-editor" 
-                  style={{ flex: 1 }} 
-                  value={activeTab.body} 
-                  onChange={e => updateActiveTab({ body: e.target.value })} 
-                  placeholder='{"msg": "Hello"}' 
+                <Editor
+                  height="100%"
+                  language="json"
+                  theme="vs-dark"
+                  value={activeTab.body}
+                  onChange={v => updateActiveTab({ body: v || '' })}
+                  options={{ minimap: { enabled: false }, formatOnPaste: true }}
                 />
               ) : activeTab.bodyType === 'graphql' ? (
-                 <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-                   <div style={{ flex: 2, display: 'flex', flexDirection: 'column' }}>
+                 <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 300 }}>
+                   <div style={{ flex: 2, display: 'flex', flexDirection: 'column', minHeight: 150 }}>
                       <label style={{ fontSize: '0.6rem', color: 'var(--text-muted)', padding: '4px 16px' }}>QUERY</label>
-                      <textarea 
-                        className="code-editor" 
-                        style={{ flex: 1 }} 
-                        value={activeTab.gqlQuery || ''} 
-                        onChange={e => updateActiveTab({ gqlQuery: e.target.value })} 
-                        placeholder='query { ... }' 
-                      />
+                      <div style={{ flex: 1, position: 'relative' }}>
+                        <Editor
+                          height="100%"
+                          language="graphql"
+                          theme="vs-dark"
+                          value={activeTab.gqlQuery || ''}
+                          onChange={v => updateActiveTab({ gqlQuery: v || '' })}
+                          options={{ minimap: { enabled: false } }}
+                        />
+                      </div>
                    </div>
-                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', borderTop: '1px solid var(--border-color)' }}>
+                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', borderTop: '1px solid var(--border-color)', minHeight: 150 }}>
                       <label style={{ fontSize: '0.6rem', color: 'var(--text-muted)', padding: '4px 16px' }}>VARIABLES (JSON)</label>
-                      <textarea 
-                        className="code-editor" 
-                        style={{ flex: 1 }} 
-                        value={activeTab.gqlVariables || ''} 
-                        onChange={e => updateActiveTab({ gqlVariables: e.target.value })} 
-                        placeholder='{ "id": 1 }' 
-                      />
+                      <div style={{ flex: 1, position: 'relative' }}>
+                        <Editor
+                          height="100%"
+                          language="json"
+                          theme="vs-dark"
+                          value={activeTab.gqlVariables || ''}
+                          onChange={v => updateActiveTab({ gqlVariables: v || '' })}
+                          options={{ minimap: { enabled: false } }}
+                        />
+                      </div>
                    </div>
                  </div>
               ) : (
@@ -79,19 +93,22 @@ export const RequestConfig = ({ activeTab, updateActiveTab, sendWSMessage }) => 
                     <input 
                       value={activeTab.rpcMethod || ''} 
                       onChange={e => updateActiveTab({ rpcMethod: e.target.value })} 
-                      placeholder="e.g. getUser"
-                      style={{ background: 'var(--bg-input)', border: '1px solid var(--border-color)', borderRadius: 4, padding: '8px 12px', color: 'white' }}
-                    />
-                  </div>
-                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+                        placeholder="e.g. getUser"
+                        style={{ background: 'var(--bg-input)', border: '1px solid var(--border-color)', borderRadius: 4, padding: '8px 12px', color: 'white' }}
+                      />
+                    </div>
+                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 200 }}>
                     <label style={{ fontSize: '0.6rem', color: 'var(--text-muted)', marginBottom: 4 }}>PARAMS (JSON ARRAY OR OBJECT)</label>
-                    <textarea 
-                      className="code-editor" 
-                      style={{ flex: 1, minHeight: 200 }} 
-                      value={activeTab.rpcParams || ''} 
-                      onChange={e => updateActiveTab({ rpcParams: e.target.value })} 
-                      placeholder='[1, 2, 3] or {"id": 1}' 
-                    />
+                    <div style={{ flex: 1, position: 'relative' }}>
+                      <Editor
+                        height="100%"
+                        language="json"
+                        theme="vs-dark"
+                        value={activeTab.rpcParams || ''}
+                        onChange={v => updateActiveTab({ rpcParams: v || '' })}
+                        options={{ minimap: { enabled: false } }}
+                      />
+                    </div>
                   </div>
                 </div>
               )}
@@ -107,26 +124,32 @@ export const RequestConfig = ({ activeTab, updateActiveTab, sendWSMessage }) => 
           </div>
         )}
         {activeTab.activeSubTab === 'scripts' && (
-          <div style={{ height: '100%', display: 'flex', flexDirection: 'column', gap: 16, padding: 16 }}>
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+          <div style={{ height: '100%', display: 'flex', flexDirection: 'column', gap: 16, padding: 16, minHeight: 400 }}>
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 150 }}>
               <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: 4 }}>PRE-REQUEST SCRIPT (PYTHON)</label>
-              <textarea 
-                className="code-editor" 
-                style={{ flex: 1, minHeight: 100 }} 
-                value={activeTab.preScript} 
-                onChange={e => updateActiveTab({ preScript: e.target.value })} 
-                placeholder="print('Hello from pre-script')&#10;headers['X-Custom'] = 'Value'"
-              />
+              <div style={{ flex: 1, position: 'relative' }}>
+                <Editor
+                  height="100%"
+                  language="python"
+                  theme="vs-dark"
+                  value={activeTab.preScript}
+                  onChange={v => updateActiveTab({ preScript: v || '' })}
+                  options={{ minimap: { enabled: false } }}
+                />
+              </div>
             </div>
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 150 }}>
               <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: 4 }}>POST-RESPONSE SCRIPT (PYTHON)</label>
-              <textarea 
-                className="code-editor" 
-                style={{ flex: 1, minHeight: 100 }} 
-                value={activeTab.postScript} 
-                onChange={e => updateActiveTab({ postScript: e.target.value })} 
-                placeholder="print('Hello from post-script')&#10;if response['status_code'] == 200:&#10;    variables['last_id'] = response['json']['id']"
-              />
+              <div style={{ flex: 1, position: 'relative' }}>
+                <Editor
+                  height="100%"
+                  language="python"
+                  theme="vs-dark"
+                  value={activeTab.postScript}
+                  onChange={v => updateActiveTab({ postScript: v || '' })}
+                  options={{ minimap: { enabled: false } }}
+                />
+              </div>
             </div>
           </div>
         )}

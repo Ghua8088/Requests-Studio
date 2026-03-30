@@ -78,7 +78,7 @@ export const ResponsePreview = ({ response, tab }) => {
   if (tab === 'Preview') {
     const contentType = response.headers?.['content-type'] || response.headers?.['Content-Type'] || ''
     if (contentType.includes('text/html')) {
-      return <iframe srcDoc={response.text} style={{ width: '100%', height: '100%', border: 'none', background: 'white' }} title="Preview" />
+      return <iframe srcDoc={response.text} sandbox="" style={{ width: '100%', height: '100%', border: 'none', background: 'white' }} title="Preview" />
     }
     return <div className="empty-state"><Eye size={40} /><p>Preview only for HTML responses.</p></div>
   }

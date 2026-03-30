@@ -66,6 +66,7 @@ class ServerStudio:
             script = match.get('script')
             if script:
                 ctx = {
+                    '__builtins__': {},
                     'request': {
                         'method': method,
                         'path': full_path,
@@ -107,7 +108,7 @@ class ServerStudio:
         self.routes = routes or []
         
         try:
-            self.server = make_server('0.0.0.0', self.port, self.flask_app, threaded=True)
+            self.server = make_server('127.0.0.1', self.port, self.flask_app, threaded=True)
             self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
             self.thread.start()
             logger.info(f"Server Studio started on port {self.port}")

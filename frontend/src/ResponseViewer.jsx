@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import Editor from '@monaco-editor/react'
 
 export default function ResponseViewer({ response, resTab, setResTab, JsonTreeWrapper, isHtmlPreview, copyRaw, onUpdateResponse }) {
   const [editing, setEditing] = useState(false)
@@ -92,16 +93,30 @@ export default function ResponseViewer({ response, resTab, setResTab, JsonTreeWr
            <>
              {resTab === 'body' && (
                editing ? (
-                 <textarea className="code-editor" value={editValue} onChange={e => setEditValue(e.target.value)} style={{minHeight: 200}} />
+                 <Editor
+                   height="200px"
+                   language="json"
+                   theme="vs-dark"
+                   value={editValue}
+                   onChange={v => setEditValue(v || '')}
+                   options={{ minimap: { enabled: false } }}
+                 />
                ) : (
                  response.json 
-                  ? <pre className="language-json"><code>{JSON.stringify(response.json, null, 2)}</code></pre>
-                  : <pre className="text-viewer">{response.text}</pre>
+                  ? <pre className="language-json"><code>{JSON.stringify(response.json, null, 2)?.slice(0, 100000)}{JSON.stringify(response.json, null, 2)?.length > 100000 ? '\n\n...[Payload truncated for performance. Click "Copy raw" to see full output]...' : ''}</code></pre>
+                  : <pre className="text-viewer">{response.text?.slice(0, 100000)}{response.text?.length > 100000 ? '\n\n...[Text truncated for performance. Click "Copy raw" to see full output]...' : ''}</pre>
                )
              )}
              {resTab === 'headers' && (
                editing ? (
-                 <textarea className="code-editor" value={editValue} onChange={e => setEditValue(e.target.value)} style={{minHeight: 120}} />
+                 <Editor
+                   height="120px"
+                   language="json"
+                   theme="vs-dark"
+                   value={editValue}
+                   onChange={v => setEditValue(v || '')}
+                   options={{ minimap: { enabled: false } }}
+                 />
                ) : (
                  <pre className="language-json"><code>{JSON.stringify(response.headers, null, 2)}</code></pre>
                )
