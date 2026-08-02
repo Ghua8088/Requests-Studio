@@ -7,7 +7,6 @@ from core.interceptor import start_proxy as sp_base, stop_proxy as stp_base, is_
 from core.server_studio import ServerStudio
 from core.models import Collection, Environment, HistoryItem, RequestPayload, AdvancedRequestPayload, LoadTestPayload, ScriptPayload, GrpcPayload
 from pydantic import validate_call, ValidationError
-
 logger = logging.getLogger('requests_wrapper')
 
 def register_handlers(app):
@@ -37,7 +36,7 @@ def register_handlers(app):
 
     # Utilities
     app.expose(substitute_variables)
-    
+    app.expose(app.notify)
     # Request Engine
     @app.expose(name="send_request")
     def send_request_handler(method="GET", url="", headers="", body="", params=""):
@@ -139,3 +138,30 @@ def register_handlers(app):
             return {'ok': False, 'error': f"Validation Error: {str(e)}"}
         except Exception as e:
             return {'ok': False, 'error': str(e)}
+
+    @app.expose
+    def read_json_file(file_path: str):
+        try:
+            with open(file_path, 'r', encoding='utf-8') as f:
+                return {'ok': True, 'data': json.load(f)}
+        except Exception as e:
+            return {'ok': False, 'error': str(e)}
+
+    @app.expose
+    def write_json_file(file_path: str, data: dict):
+        try:
+            with open(file_path, 'w', encoding='utf-8') as f:
+                json.dump(data, f, indent=2)
+            return {'ok': True}
+        except Exception as e:
+            return {'ok': False, 'error': str(e)}
+
+    @app.expose
+    def write_text_file(file_path: str, content: str):
+        try:
+            with open(file_path, 'w', encoding='utf-8') as f:
+                f.write(content)
+            return {'ok': True}
+        except Exception as e:
+            return {'ok': False, 'error': str(e)}
+

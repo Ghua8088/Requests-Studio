@@ -2,6 +2,64 @@
 // This file provides type definitions for the Pytron client.
 
 declare module 'pytron-client' {
+  export interface LoadTestPayload {
+    method?: string;
+    url: string;
+    headers?: string;
+    body?: string;
+    params?: string;
+    count?: number;
+    concurrency?: number;
+  }
+  export interface Environment {
+    id?: number | null;
+    name: string;
+    variables?: Record<string, any>;
+    is_active?: boolean;
+  }
+  export interface Collection {
+    id?: number | null;
+    name: string;
+    requests?: Record<string, any>[];
+    parent_id?: number | null;
+  }
+  export interface HistoryItem {
+    id?: number | null;
+    method: string;
+    url: string;
+    request_data?: Record<string, any> | null;
+    response_data?: Record<string, any> | null;
+    status_code?: number | null;
+    elapsed_ms?: number | null;
+  }
+  export interface AdvancedRequestPayload {
+    method?: string;
+    url: string;
+    headers?: string;
+    body?: string;
+    params?: string;
+    timeout?: number;
+    allow_redirects?: boolean;
+    max_retries?: number;
+    raise_for_status?: boolean;
+    is_proxy_active?: boolean;
+  }
+  export interface RequestPayload {
+    method?: string;
+    url: string;
+    headers?: string;
+    body?: string;
+    params?: string;
+  }
+  export interface ScriptPayload {
+    script: string;
+    context: Record<string, any>;
+  }
+  export interface GrpcPayload {
+    url: string;
+    method: string;
+    data?: string;
+  }
 
   export interface PytronClient {
     /**
@@ -29,7 +87,6 @@ declare module 'pytron-client' {
      */
     log(message: string): Promise<void>;
 
-    __pytron_event__(name: any, data: any): Promise<any>;
     /**
      * Opens a URL or file path in the default system browser/handler.
      */
@@ -53,7 +110,7 @@ declare module 'pytron-client' {
     /**
      * Forces rounded or square corners on Windows 11.
      */
-    window_set_curvature(preference: any): Promise<any>;
+    window_set_curvature(preference?: any): Promise<any>;
     /**
      * Sets the window border color on supported platforms.
      */
@@ -62,11 +119,11 @@ declare module 'pytron-client' {
      * Sets the window background material (Windows 11).
      * Options: 'mica', 'acrylic', 'tabbed', 'none'
      */
-    window_set_background_material(material: string): Promise<any>;
+    window_set_background_material(material?: string): Promise<any>;
     /**
      * Helper to enable/disable Mica effect on Windows 11.
      */
-    window_set_mica_effect(enable: boolean): Promise<any>;
+    window_set_mica_effect(enable?: boolean): Promise<any>;
     /**
      * Sets a value in the persistent store.
      */
@@ -74,7 +131,7 @@ declare module 'pytron-client' {
     /**
      * Gets a value from the persistent store.
      */
-    store_get(key: string, default_: any): Promise<any>;
+    store_get(key: string, default_?: any): Promise<any>;
     /**
      * Removes a key from the persistent store.
      */
@@ -91,13 +148,35 @@ declare module 'pytron-client' {
      * Hides all application windows.
      */
     app_hide(): Promise<any>;
-    app_is_visible(): Promise<any>;
+    /**
+     * Returns True if the primary window is visible.
+     */
+    app_is_visible(): Promise<boolean>;
+    /**
+     * Centers the primary window on screen.
+     */
+    app_center(): Promise<any>;
+    /**
+     * Minimizes the primary window.
+     */
+    app_minimize(): Promise<any>;
+    /**
+     * Maximizes the primary window.
+     */
+    app_maximize(): Promise<any>;
+    /**
+     * Restores the primary window from minimized/maximized state.
+     */
+    app_restore(): Promise<any>;
     /**
      * Broadcasts an event to all open windows.
      * This enables simple cross-window communication.
      */
-    app_publish(event_name: string, data: any): Promise<any>;
-    app_ping(): Promise<any>;
+    app_publish(event_name: string, data?: any): Promise<any>;
+    /**
+     * Health-check: returns 'pong' to confirm the backend is alive.
+     */
+    app_ping(): Promise<string>;
     /**
      * Checks for application updates.
      * Returns update info if available, else None.
@@ -116,17 +195,47 @@ declare module 'pytron-client' {
      * Opens developer tools for the primary window when supported.
      */
     app_open_devtools(): Promise<any>;
-    minimize(): Promise<any>;
-    toggle_maximize(): Promise<any>;
-    close(force: any): Promise<any>;
-    hide(): Promise<any>;
-    show(): Promise<any>;
-    start_drag(): Promise<any>;
-    set_title(title: any): Promise<any>;
-    set_size(w: any, h: any): Promise<any>;
-    center(): Promise<any>;
-    system_notification(title: any, message: any, icon: any): Promise<any>;
-    set_bounds(x: any, y: any, width: any, height: any): Promise<any>;
+    get_collections(): Promise<any>;
+    save_collection(collection: Collection): Promise<any>;
+    delete_collection(collection_id: number): Promise<any>;
+    get_environments(): Promise<any>;
+    save_environment(env: Environment): Promise<any>;
+    delete_environment(env_id: number): Promise<any>;
+    get_history(limit?: number): Promise<any>;
+    add_history(item: HistoryItem): Promise<any>;
+    clear_history(): Promise<any>;
+    delete_history_item(history_id: number): Promise<any>;
+    substitute_variables(text: string, variables: Record<string, any>): Promise<string>;
+    /**
+     * Shows a notification in all windows.
+     */
+    notify(title: string, message: string, type_?: string, duration?: number): Promise<any>;
+    send_request(method?: any, url?: any, headers?: any, body?: any, params?: any): Promise<any>;
+    send_request_advanced(method?: any, url?: any, headers?: any, body?: any, params?: any, timeout?: any, allow_redirects?: any, max_retries?: any, raise_for_status?: any): Promise<any>;
+    run_load_test(method?: any, url?: any, headers?: any, body?: any, params?: any, count?: any, concurrency?: any): Promise<any>;
+    start_proxy(port?: any): Promise<any>;
+    stop_proxy(): Promise<any>;
+    start_server(port?: any, routes?: any): Promise<any>;
+    stop_server(): Promise<any>;
+    update_server_routes(routes: any): Promise<any>;
+    is_server_running(): Promise<any>;
+    execute_script(script: string, context: Record<string, any>): Promise<any>;
+    send_grpc_request(url: string, method: string, data?: string): Promise<any>;
+    read_json_file(file_path: string): Promise<any>;
+    write_json_file(file_path: string, data: Record<string, any>): Promise<any>;
+    write_text_file(file_path: string, content: string): Promise<any>;
+    minimize(): Promise<void>;
+    toggle_maximize(): Promise<void>;
+    close(force?: boolean): Promise<void>;
+    hide(): Promise<void>;
+    show(): Promise<void>;
+    start_drag(): Promise<void>;
+    set_title(title: string): Promise<void>;
+    set_size(w: number, h: number): Promise<void>;
+    center(width?: number, height?: number): Promise<void>;
+    set_bounds(x: number, y: number, width: number, height: number): Promise<void>;
+    set_border_color(color_hex: string): Promise<void>;
+    system_notification(title: string, message: string, icon?: string): Promise<void>;
     trigger_shortcut(combo: string): Promise<boolean>;
     get_registered_shortcuts(): Promise<string[]>;
   }

@@ -6,12 +6,13 @@
         800,
         600
     ],
+    "app_id":"com.pytron.RequestStudio",
     "frameless": true,
     "url": "frontend/dist/index.html",
     "icon": "Requests-studio.ico",
     "debug": true,
     "author": "Ghua8088",
-    "version": "1.0.1",
+    "version": "1.0.3",
     "description": "A brief description of your app",
     "copyright": "Copyright \u00a9 2026 Ghua8088"
 }

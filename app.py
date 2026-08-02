@@ -5,7 +5,6 @@ from core.db import init_db
 
 # Initialize App
 app = App()
-
 # Configure Logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger('requests_wrapper')

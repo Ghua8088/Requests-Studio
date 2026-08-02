@@ -35,7 +35,7 @@ export default function Studio() {
         headers = Object.entries(parsed).map(([key, value]) => ({ key, value, enabled: true }))
       } catch (e) { headers = [] }
     }
-    
+
     let params = data.params || r.params || [{ key: '', value: '', enabled: true }]
     if (typeof params === 'string') {
       try {
@@ -86,14 +86,14 @@ export default function Studio() {
     try {
       const saved = localStorage.getItem('requests_studio_tabs')
       if (saved) return JSON.parse(saved)
-    } catch {}
+    } catch { }
     return [createNewTab()]
   })
   const [activeTabIndex, setActiveTabIndex] = useState(() => {
     try {
       const saved = localStorage.getItem('requests_studio_active_tab')
       if (saved) return parseInt(saved) || 0
-    } catch {}
+    } catch { }
     return 0
   })
   const [collections, setCollections] = useState([])
@@ -139,7 +139,7 @@ export default function Studio() {
         if (active) setActiveEnvId(active.id)
 
         // Check if proxy is active
-        pytron.is_proxy_running && pytron.is_proxy_running().then(setIsProxyActive).catch(() => {})
+        pytron.is_proxy_running && pytron.is_proxy_running().then(setIsProxyActive).catch(() => { })
 
         pytron.on('request_captured', (data) => {
           setCapturedRequests(prev => [data, ...prev].slice(0, 100))
@@ -284,7 +284,7 @@ export default function Studio() {
       }
 
       const start = Date.now()
-      
+
       if (activeTab.auth.type === 'bearer') currentHeaders['Authorization'] = `Bearer ${activeTab.auth.config.token || ''}`
       else if (activeTab.auth.type === 'basic') {
         const auth = btoa(`${activeTab.auth.config.user || ''}:${activeTab.auth.config.pass || ''}`)
@@ -324,13 +324,13 @@ export default function Studio() {
         if (postResult.success) {
           vars = postResult.variables
           if (postResult.logs) postResult.logs.forEach(msg => addLog('script', msg))
-          
+
           // If variables were updated, we might want to save them back to the environment
           if (activeEnvId) {
-             const updatedEnv = { ...activeEnv, variables: vars }
-             pytron.save_environment(updatedEnv).then(newEnv => {
-               setEnvironments(prev => prev.map(e => e.id === newEnv.id ? newEnv : e))
-             })
+            const updatedEnv = { ...activeEnv, variables: vars }
+            pytron.save_environment(updatedEnv).then(newEnv => {
+              setEnvironments(prev => prev.map(e => e.id === newEnv.id ? newEnv : e))
+            })
           }
         } else {
           addLog('err', `Post-script error: ${postResult.error}`)
@@ -370,21 +370,21 @@ export default function Studio() {
     updateActiveTab({ loading: true, response: null })
     const vars = { ...(activeEnv?.variables || {}) }
     try {
-        const subUrl = await pytron.substitute_variables(activeTab.url, vars)
-        const subMethod = await pytron.substitute_variables(activeTab.grpcMethod, vars)
-        const subBody = await pytron.substitute_variables(activeTab.bodyType === 'rpc' ? JSON.stringify({jsonrpc: "2.0", method: activeTab.rpcMethod, params: JSON.parse(activeTab.rpcParams || '[]'), id: Date.now()}) : activeTab.body, vars)
-        
-        addLog('out', `GRPC CALL ${subMethod} @ ${subUrl}`)
-        const start = Date.now()
-        const result = await pytron.send_grpc_request(subUrl, subMethod, subBody)
-        const elapsed = Date.now() - start
+      const subUrl = await pytron.substitute_variables(activeTab.url, vars)
+      const subMethod = await pytron.substitute_variables(activeTab.grpcMethod, vars)
+      const subBody = await pytron.substitute_variables(activeTab.bodyType === 'rpc' ? JSON.stringify({ jsonrpc: "2.0", method: activeTab.rpcMethod, params: JSON.parse(activeTab.rpcParams || '[]'), id: Date.now() }) : activeTab.body, vars)
 
-        updateActiveTab({ loading: false, response: { ...result, elapsed } })
-        if (result.ok) addLog('in', `GRPC OK`)
-        else addLog('err', `GRPC Error: ${result.error}`)
+      addLog('out', `GRPC CALL ${subMethod} @ ${subUrl}`)
+      const start = Date.now()
+      const result = await pytron.send_grpc_request(subUrl, subMethod, subBody)
+      const elapsed = Date.now() - start
+
+      updateActiveTab({ loading: false, response: { ...result, elapsed } })
+      if (result.ok) addLog('in', `GRPC OK`)
+      else addLog('err', `GRPC Error: ${result.error}`)
     } catch (e) {
-        updateActiveTab({ loading: false })
-        addLog('err', String(e))
+      updateActiveTab({ loading: false })
+      addLog('err', String(e))
     }
   }
 
@@ -440,6 +440,87 @@ export default function Studio() {
     })
   }
 
+  const onExportCollection = async (col) => {
+    try {
+      const path = await pytron.dialog_save_file('Export Collection', '', `${col.name}.json`, ['json'])
+      if (path) {
+        const cleanCol = { name: col.name, requests: col.requests }
+        const res = await pytron.write_json_file(path, cleanCol)
+        if (res.ok) {
+          pytron.notify('Export Successful', `Collection exported to ${path}`)
+        } else {
+          pytron.notify('Export Failed', res.error)
+        }
+      }
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  const onImportCollection = async () => {
+    try {
+      const path = await pytron.dialog_open_file('Import Collection', '', ['json'])
+      if (path) {
+        const res = await pytron.read_json_file(path)
+        if (res.ok && res.data) {
+          const imported = res.data
+          if (!imported.name || !Array.isArray(imported.requests)) {
+            pytron.notify('Import Failed', 'Invalid collection JSON structure')
+            return
+          }
+          const saved = await pytron.save_collection({ name: imported.name, requests: imported.requests })
+          setCollections(prev => [...prev, saved])
+          pytron.notify('Import Successful', `Imported collection: ${saved.name}`)
+        } else {
+          pytron.notify('Import Failed', res.error || 'Failed to read file')
+        }
+      }
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  const onExportEnvironment = async (env) => {
+    try {
+      const path = await pytron.dialog_save_file('Export Environment', '', `${env.name}.json`, ['json'])
+      if (path) {
+        const cleanEnv = { name: env.name, variables: env.variables }
+        const res = await pytron.write_json_file(path, cleanEnv)
+        if (res.ok) {
+          pytron.notify('Export Successful', `Environment exported to ${path}`)
+        } else {
+          pytron.notify('Export Failed', res.error)
+        }
+      }
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  const onImportEnvironment = async () => {
+    try {
+      const path = await pytron.dialog_open_file('Import Environment', '', ['json'])
+      if (path) {
+        const res = await pytron.read_json_file(path)
+        if (res.ok && res.data) {
+          const imported = res.data
+          if (!imported.name || typeof imported.variables !== 'object') {
+            pytron.notify('Import Failed', 'Invalid environment JSON structure')
+            return
+          }
+          const saved = await pytron.save_environment({ name: imported.name, variables: imported.variables, is_active: 0 })
+          setEnvironments(prev => [...prev, saved])
+          pytron.notify('Import Successful', `Imported environment: ${saved.name}`)
+        } else {
+          pytron.notify('Import Failed', res.error || 'Failed to read file')
+        }
+      }
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+
   // Keyboard Shortcuts
   useEffect(() => {
     const handler = (e) => {
@@ -448,7 +529,7 @@ export default function Studio() {
       // Ctrl + Enter: Send
       if (e.key === 'Enter') {
         sendRequest()
-      } 
+      }
       // Ctrl + N: New Tab
       else if (e.key.toLowerCase() === 'n') {
         e.preventDefault()
@@ -483,12 +564,12 @@ export default function Studio() {
 
   return (
     <div className="app-container">
-      <Sidebar 
-        sidebarCollapsed={sidebarCollapsed} 
+      <Sidebar
+        sidebarCollapsed={sidebarCollapsed}
         setSidebarCollapsed={setSidebarCollapsed}
-        sidebarTab={sidebarTab} 
+        sidebarTab={sidebarTab}
         setSidebarTab={setSidebarTab}
-        sidebarSearch={sidebarSearch} 
+        sidebarSearch={sidebarSearch}
         setSidebarSearch={setSidebarSearch}
         filteredCollections={filteredCollections}
         filteredHistory={filteredHistory}
@@ -509,6 +590,10 @@ export default function Studio() {
         setEnvironments={setEnvironments}
         METHOD_COLORS={METHOD_COLORS}
         pytron={pytron}
+        onExportCollection={onExportCollection}
+        onImportCollection={onImportCollection}
+        onExportEnvironment={onExportEnvironment}
+        onImportEnvironment={onImportEnvironment}
       />
 
       <main className="main-content">
@@ -519,7 +604,7 @@ export default function Studio() {
                 <span className={`status-dot ${t.loading ? 'blue' : !t.response ? 'grey' : t.response.status_code >= 500 ? 'red' : t.response.status_code >= 400 ? 'yellow' : t.response.status_code >= 200 ? 'green' : 'red'}`} />
                 <span className="method-badge" style={{ color: METHOD_COLORS[t.method] }}>{t.method}</span>
                 <span className="tab-title" title={t.url || t.name || 'Untitled'}>{t.url || t.name || 'Untitled'}</span>
-                <X size={14} className="close-tab" onClick={(e) => { 
+                <X size={14} className="close-tab" onClick={(e) => {
                   e.stopPropagation()
                   const nextTabs = tabs.filter((_, idx) => idx !== i)
                   setTabs(nextTabs)
@@ -535,8 +620,8 @@ export default function Studio() {
             <div className={`proxy-toggle ${isProxyActive ? 'active' : ''}`} onClick={async () => {
               if (isProxyActive) { await pytron.stop_proxy(); setIsProxyActive(false) }
               else { await pytron.start_proxy(8080); setIsProxyActive(true) }
-            }} style={{ 
-              fontSize: '0.65rem', fontWeight: 900, padding: '4px 10px', borderRadius: 99, 
+            }} style={{
+              fontSize: '0.65rem', fontWeight: 900, padding: '4px 10px', borderRadius: 99,
               background: isProxyActive ? 'var(--success)' : 'rgba(255,255,255,0.05)',
               color: isProxyActive ? '#000' : 'var(--text-muted)', cursor: 'pointer', transition: 'all 0.2s'
             }}>
@@ -554,7 +639,7 @@ export default function Studio() {
         <div className="request-area-container" style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
           {tabs.length > 0 ? (
             <div className="request-area">
-              <AddressBar 
+              <AddressBar
                 activeTab={activeTab}
                 updateActiveTab={updateActiveTab}
                 sendRequest={sendRequest}
@@ -579,16 +664,40 @@ export default function Studio() {
                       <div key={rt} className={`resp-tab ${activeTab?.responseTab === rt ? 'active' : ''}`} onClick={() => updateActiveTab({ responseTab: rt })}>{rt}</div>
                     ))}
                   </div>
-                  {activeTab?.response && (() => {
-                    const s = activeTab.response.status_code
-                    const cls = s >= 500 ? 'error' : s >= 400 ? 'warning' : s >= 300 ? 'redirect' : 'success'
-                    const size = activeTab.response.text ? (new TextEncoder().encode(activeTab.response.text).length / 1024).toFixed(1) + ' KB' : ''
-                    return (
-                      <div className={`status-indicator ${cls}`}>
-                        {s} • {activeTab.response.elapsed}ms{size ? ` • ${size}` : ''}
-                      </div>
-                    )
-                  })()}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                    {activeTab?.response && (() => {
+                      const s = activeTab.response.status_code
+                      const cls = s >= 500 ? 'error' : s >= 400 ? 'warning' : s >= 300 ? 'redirect' : 'success'
+                      const size = activeTab.response.text ? (new TextEncoder().encode(activeTab.response.text).length / 1024).toFixed(1) + ' KB' : ''
+                      return (
+                        <div className={`status-indicator ${cls}`}>
+                          {s} • {activeTab.response.elapsed}ms{size ? ` • ${size}` : ''}
+                        </div>
+                      )
+                    })()}
+                    {activeTab?.response && (
+                      <button className="icon-button" title="Save response to file" style={{ padding: 4 }} onClick={async () => {
+                        try {
+                          const ext = activeTab.response.json ? 'json' : 'txt'
+                          const path = await pytron.dialog_save_file('Save Response Body', '', `response.${ext}`, [ext])
+                          if (path) {
+                            const content = activeTab.response.json ? JSON.stringify(activeTab.response.json, null, 2) : (activeTab.response.text || '')
+                            const res = await pytron.write_text_file(path, content)
+                            if (res.ok) {
+                              pytron.notify('Save Successful', `Response body saved to ${path}`)
+                            } else {
+                              pytron.notify('Save Failed', res.error)
+                            }
+                          }
+                        } catch (e) {
+                          console.error(e)
+                        }
+                      }}>
+                        <Save size={14} />
+                      </button>
+                    )}
+                  </div>
+
                 </div>
                 <div className="response-body">
                   <ResponsePreview response={activeTab?.response} tab={activeTab?.responseTab || 'Body'} />
@@ -596,7 +705,7 @@ export default function Studio() {
               </div>
             </div>
           ) : (
-            <WelcomeBoard 
+            <WelcomeBoard
               onNewRequest={() => {
                 const n = createNewTab()
                 setTabs([n])
@@ -690,11 +799,11 @@ export default function Studio() {
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                     <div className="form-row">
                       <label>Total Requests</label>
-                      <input type="number" value={loadOptions.count} onChange={e => setLoadOptions({...loadOptions, count: parseInt(e.target.value)})} />
+                      <input type="number" value={loadOptions.count} onChange={e => setLoadOptions({ ...loadOptions, count: parseInt(e.target.value) })} />
                     </div>
                     <div className="form-row">
                       <label>Concurrency (Threads)</label>
-                      <input type="number" value={loadOptions.concurrency} onChange={e => setLoadOptions({...loadOptions, concurrency: parseInt(e.target.value)})} />
+                      <input type="number" value={loadOptions.concurrency} onChange={e => setLoadOptions({ ...loadOptions, concurrency: parseInt(e.target.value) })} />
                     </div>
                   </div>
                   <div style={{ marginTop: 24, padding: 16, borderRadius: 8, background: 'rgba(255,158,0,0.05)', border: '1px solid rgba(255,158,0,0.1)' }}>
@@ -711,27 +820,27 @@ export default function Studio() {
                 <div className="load-results">
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 20 }}>
                     <div style={{ background: 'rgba(0,245,212,0.1)', padding: 16, borderRadius: 12, textAlign: 'center' }}>
-                       <div style={{ fontSize: '1.5rem', fontWeight: 900, color: 'var(--success)' }}>{loadResults.success}</div>
-                       <div style={{ fontSize: '0.65rem', opacity: 0.6 }}>SUCCESS</div>
+                      <div style={{ fontSize: '1.5rem', fontWeight: 900, color: 'var(--success)' }}>{loadResults.success}</div>
+                      <div style={{ fontSize: '0.65rem', opacity: 0.6 }}>SUCCESS</div>
                     </div>
                     <div style={{ background: 'rgba(255,158,0,0.1)', padding: 16, borderRadius: 12, textAlign: 'center' }}>
-                       <div style={{ fontSize: '1.5rem', fontWeight: 900, color: 'var(--warning)' }}>{loadResults.avg_ms}ms</div>
-                       <div style={{ fontSize: '0.65rem', opacity: 0.6 }}>AVG LATENCY</div>
+                      <div style={{ fontSize: '1.5rem', fontWeight: 900, color: 'var(--warning)' }}>{loadResults.avg_ms}ms</div>
+                      <div style={{ fontSize: '0.65rem', opacity: 0.6 }}>AVG LATENCY</div>
                     </div>
                     <div style={{ background: 'rgba(241,91,181,0.1)', padding: 16, borderRadius: 12, textAlign: 'center' }}>
-                       <div style={{ fontSize: '1.5rem', fontWeight: 900, color: 'var(--danger)' }}>{loadResults.p95_ms}ms</div>
-                       <div style={{ fontSize: '0.65rem', opacity: 0.6 }}>P95 LATENCY</div>
+                      <div style={{ fontSize: '1.5rem', fontWeight: 900, color: 'var(--danger)' }}>{loadResults.p95_ms}ms</div>
+                      <div style={{ fontSize: '0.65rem', opacity: 0.6 }}>P95 LATENCY</div>
                     </div>
                   </div>
                   <div style={{ background: 'var(--bg-input)', padding: 12, borderRadius: 8, fontSize: '0.75rem', maxHeight: 200, overflow: 'auto' }}>
-                     {loadResults.results.map((r, i) => (
-                       <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', borderBottom: '1px solid rgba(255,255,255,0.05)' }} title={r.error || ''}>
-                          <span style={{ color: r.ok ? 'var(--success)' : 'var(--danger)' }}>
-                            {r.status === 'ERR' ? 'ERROR' : `HTTP ${r.status}`}
-                          </span>
-                          <span style={{ opacity: 0.5 }}>{Math.round(r.elapsed * 1000)}ms</span>
-                       </div>
-                     ))}
+                    {loadResults.results.map((r, i) => (
+                      <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', borderBottom: '1px solid rgba(255,255,255,0.05)' }} title={r.error || ''}>
+                        <span style={{ color: r.ok ? 'var(--success)' : 'var(--danger)' }}>
+                          {r.status === 'ERR' ? 'ERROR' : `HTTP ${r.status}`}
+                        </span>
+                        <span style={{ opacity: 0.5 }}>{Math.round(r.elapsed * 1000)}ms</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
               )}
@@ -741,18 +850,18 @@ export default function Studio() {
                 <button className="send-btn" onClick={() => { setLoadResults(null); setLoadConsent(false); }}>Reset</button>
               ) : (
                 <button className="send-btn" disabled={loadRunning || !loadConsent} onClick={async () => {
-                   setLoadRunning(true)
-                   const res = await pytron.run_load_test(
-                     activeTab.method, 
-                     activeTab.url, 
-                     JSON.stringify(activeTab.headers), 
-                     activeTab.body, 
-                     JSON.stringify(activeTab.params),
-                     loadOptions.count, 
-                     loadOptions.concurrency
-                   )
-                   setLoadResults(res)
-                   setLoadRunning(false)
+                  setLoadRunning(true)
+                  const res = await pytron.run_load_test(
+                    activeTab.method,
+                    activeTab.url,
+                    JSON.stringify(activeTab.headers),
+                    activeTab.body,
+                    JSON.stringify(activeTab.params),
+                    loadOptions.count,
+                    loadOptions.concurrency
+                  )
+                  setLoadResults(res)
+                  setLoadRunning(false)
                 }}>
                   {loadRunning ? 'RUNNING BENCHMARK...' : 'START BENCHMARK'}
                 </button>

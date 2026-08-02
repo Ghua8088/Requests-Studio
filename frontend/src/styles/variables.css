@@ -5,27 +5,27 @@
 
 :root {
   /* ── Surfaces ── */
-  --bg-app:          #030303;
-  --bg-sidebar:      #0c0c0f;
-  --bg-panel:        #111116;
-  --bg-input:        #0d0d11;
-  --bg-hover:        rgba(255, 255, 255, 0.032);
-  --bg-active:       rgba(157, 78, 221, 0.10);
+  --bg-app:          #0a0c10;
+  --bg-sidebar:      #11141b;
+  --bg-panel:        #151a22;
+  --bg-input:        #0f131a;
+  --bg-hover:        rgba(255, 255, 255, 0.04);
+  --bg-active:       rgba(97, 160, 255, 0.12);
 
   /* ── Borders ── */
-  --border-color:    #1e1e26;
-  --border-hover:    #2e2e3a;
+  --border-color:    #242b36;
+  --border-hover:    #394253;
   --border-focus:    var(--primary);
 
   /* ── Text ── */
-  --text-primary:    #f0f0f5;
-  --text-secondary:  #9090a8;
-  --text-muted:      #505060;
+  --text-primary:    #eef2f7;
+  --text-secondary:  #a4adbe;
+  --text-muted:      #6d7788;
 
   /* ── Brand / Accent ── */
-  --primary:         #9d4edd;
-  --primary-hover:   #7b2cbf;
-  --primary-dim:     rgba(157, 78, 221, 0.15);
+  --primary:         #671477;
+  --primary-hover:   #6b14b3;
+  --primary-dim:     rgba(78, 11, 95, 0.288);
   --accent:          #ff9e00;
 
   /* ── Semantic ── */
@@ -50,10 +50,10 @@
   --radius-xl:  22px;
 
   /* ── Shadows ── */
-  --shadow-sm:  0 2px 6px rgba(0, 0, 0, 0.30);
-  --shadow-md:  0 8px 28px rgba(0, 0, 0, 0.50);
-  --shadow-lg:  0 16px 48px rgba(0, 0, 0, 0.65);
-  --glow-primary: 0 0 18px rgba(157, 78, 221, 0.35);
+  --shadow-sm:  0 2px 6px rgba(0, 0, 0, 0.24);
+  --shadow-md:  0 10px 32px rgba(0, 0, 0, 0.42);
+  --shadow-lg:  0 18px 52px rgba(0, 0, 0, 0.58);
+  --glow-primary: 0 0 18px rgba(97, 160, 255, 0.26);
 
   /* ── Glass / frosted ── */
   --glass-bg:     rgba(12, 12, 16, 0.85);
@@ -65,6 +65,10 @@
   --duration-fast:   150ms;
   --duration-normal: 250ms;
   --duration-slow:   400ms;
+
+  /* ── Typography ── */
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'Fira Code', 'Cascadia Mono', Consolas, monospace;
 
   /* ── Spacing ── */
   --space-1: 4px;

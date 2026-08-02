@@ -1,7 +1,8 @@
 import React from 'react'
 import {
-  Zap, ChevronsRight, ChevronsLeft, Search, X, Folder, History, Globe, Trash2, Plus, Terminal
+  Zap, ChevronsRight, ChevronsLeft, Search, X, Folder, History, Globe, Trash2, Plus, Terminal, Download, Upload
 } from 'lucide-react'
+
 
 export const Sidebar = ({
   sidebarCollapsed, setSidebarCollapsed,
@@ -13,7 +14,9 @@ export const Sidebar = ({
   clearHistory, deleteHistoryItem,
   capturedRequests, setCapturedRequests,
   setActiveModal, setCollections, collections, setEnvironments,
-  METHOD_COLORS, pytron
+  METHOD_COLORS, pytron,
+  onExportCollection, onImportCollection,
+  onExportEnvironment, onImportEnvironment
 }) => {
   return (
     <aside className={`sidebar${sidebarCollapsed ? ' sidebar--collapsed' : ''}`}>
@@ -70,7 +73,7 @@ export const Sidebar = ({
               onChange={e => setSidebarSearch(e.target.value)}
             />
             {sidebarSearch && (
-              <button className="icon-button" style={{ padding: 2, flexShrink: 0 }} onClick={() => setSidebarSearch('')}>
+              <button className="icon-button icon-button--compact" onClick={() => setSidebarSearch('')}>
                 <X size={12} />
               </button>
             )}
@@ -80,36 +83,47 @@ export const Sidebar = ({
             {sidebarTab === 'collections' && (
               <div className="sidebar-list">
                 {filteredCollections.length === 0 && (
-                  <div className="empty-state" style={{ height: 100 }}>{sidebarSearch ? 'No matches' : 'No collections'}</div>
+                  <div className="empty-state empty-state--compact">{sidebarSearch ? 'No matches' : 'No collections'}</div>
                 )}
                 {filteredCollections.map(col => (
                   <div key={col.id} className="collection-group">
-                    <div className="collection-item"><Folder size={14} /> <span>{col.name}</span></div>
+                    <div className="collection-item collection-item--header">
+                      <div className="collection-item__meta">
+                        <Folder size={14} /> <span>{col.name}</span>
+                      </div>
+                      <button className="icon-button icon-button--compact" onClick={(e) => { e.stopPropagation(); onExportCollection(col); }} title="Export Collection">
+                        <Download size={12} />
+                      </button>
+                    </div>
                     {(col.requests || []).map(req => (
-                      <div key={req.id} className="history-item" style={{ paddingLeft: 32 }} onClick={() => setTabs([...tabs, createNewTab(req)])}>
-                        <span className="method-badge" style={{ color: METHOD_COLORS[req.method] }}>{req.method}</span>
+                      <div key={req.id} className="history-item history-item--nested" onClick={() => setTabs([...tabs, createNewTab(req)])}>
+                        <span className="method-badge method-badge--tiny" style={{ color: METHOD_COLORS[req.method] }}>{req.method}</span>
                         <span className="url-truncate">{req.name}</span>
                       </div>
                     ))}
                   </div>
                 ))}
-                <button className="icon-button" style={{ margin: 12, width: 'calc(100% - 24px)' }} onClick={() => setActiveModal({
-                  title: 'New Collection', label: 'Name', value: '', onConfirm: async (val) => setCollections([...collections, await pytron.save_collection({ name: val, requests: [] })])
-                })}><Plus size={14} /> New Collection</button>
+                <div className="sidebar-actions">
+                  <button className="icon-button sidebar-actions__button" onClick={() => setActiveModal({
+                    title: 'New Collection', label: 'Name', value: '', onConfirm: async (val) => setCollections([...collections, await pytron.save_collection({ name: val, requests: [] })])
+                  })}><Plus size={14} /> New</button>
+                  <button className="icon-button sidebar-actions__button" onClick={onImportCollection} title="Import Collection"><Upload size={14} /> Import</button>
+                </div>
+
               </div>
             )}
             {sidebarTab === 'history' && (
               <div className="sidebar-list">
                 {filteredHistory.length === 0 && (
-                  <div className="empty-state" style={{ height: 100 }}>{sidebarSearch ? 'No matches' : 'No history'}</div>
+                  <div className="empty-state empty-state--compact">{sidebarSearch ? 'No matches' : 'No history'}</div>
                 )}
                 {filteredHistory.length > 0 && (
-                  <button className="icon-button" style={{ margin: '0 12px 12px', fontSize: '0.65rem' }} onClick={clearHistory}>
+                  <button className="icon-button sidebar-clear-history" onClick={clearHistory}>
                     <Trash2 size={12} /> Clear History
                   </button>
                 )}
                 {filteredHistory.map(h => (
-                  <div key={h.id} className="history-item" style={{ position: 'relative' }} onClick={() => {
+                  <div key={h.id} className="history-item" onClick={() => {
                       const newTab = createNewTab(h)
                       setTabs(prev => {
                         const next = [...prev, newTab]
@@ -117,12 +131,12 @@ export const Sidebar = ({
                         return next
                       })
                   }}>
-                    <span className={`status-dot ${h.status_code >= 500 ? 'red' : h.status_code >= 400 ? 'yellow' : h.status_code > 0 ? 'green' : 'grey'}`} style={{ marginRight: 8, width: 6, height: 6 }} />
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div className="method-badge" style={{ color: METHOD_COLORS[h.method], fontSize: '0.6rem' }}>{h.method}</div>
-                      <div className="url-truncate" style={{ fontSize: '0.75rem' }}>{h.url}</div>
+                    <span className={`status-dot ${h.status_code >= 500 ? 'red' : h.status_code >= 400 ? 'yellow' : h.status_code > 0 ? 'green' : 'grey'}`} />
+                    <div className="history-item__meta">
+                      <div className="method-badge method-badge--tiny" style={{ color: METHOD_COLORS[h.method] }}>{h.method}</div>
+                      <div className="url-truncate url-truncate--small">{h.url}</div>
                     </div>
-                    <button className="icon-button history-delete-btn" onClick={(e) => deleteHistoryItem(e, h.id)} style={{ padding: 4 }}>
+                    <button className="icon-button icon-button--compact history-delete-btn" onClick={(e) => deleteHistoryItem(e, h.id)}>
                       <X size={12} />
                     </button>
                   </div>
@@ -131,11 +145,11 @@ export const Sidebar = ({
             )}
             {sidebarTab === 'intercept' && (
               <div className="sidebar-list">
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0 12px 12px', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.65rem', fontWeight: 800, color: 'var(--primary)' }}>CAPTURED TRAFFIC</span>
-                  <button className="icon-button" onClick={() => setCapturedRequests([])} title="Clear Captured"><Trash2 size={12} /></button>
+                <div className="sidebar-section-header">
+                  <span className="sidebar-section-title">CAPTURED TRAFFIC</span>
+                  <button className="icon-button icon-button--compact" onClick={() => setCapturedRequests([])} title="Clear Captured"><Trash2 size={12} /></button>
                 </div>
-                {capturedRequests.length === 0 && <div className="empty-state" style={{ height: 100 }}>No requests intercepted yet. Toggle proxy above.</div>}
+                {capturedRequests.length === 0 && <div className="empty-state empty-state--compact">No requests intercepted yet. Toggle proxy above.</div>}
                 {capturedRequests.map(h => (
                   <div key={h.id} className="history-item" onClick={() => {
                         const newTab = createNewTab(h)
@@ -145,12 +159,12 @@ export const Sidebar = ({
                           return next
                          })
                   }}>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span className="method-badge" style={{ color: METHOD_COLORS[h.method], fontSize: '0.6rem' }}>{h.method}</span>
-                        <span style={{ fontSize: '0.6rem', opacity: 0.4 }}>{h.time}</span>
+                    <div className="history-item__meta history-item__meta--stacked">
+                      <div className="history-item__row">
+                        <span className="method-badge method-badge--tiny" style={{ color: METHOD_COLORS[h.method] }}>{h.method}</span>
+                        <span className="history-item__time">{h.time}</span>
                       </div>
-                      <div className="url-truncate" style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{h.url}</div>
+                      <div className="url-truncate url-truncate--small">{h.url}</div>
                     </div>
                   </div>
                 ))}
@@ -159,13 +173,22 @@ export const Sidebar = ({
             {sidebarTab === 'environments' && (
               <div className="sidebar-list">
                 {environments.map(env => (
-                  <div key={env.id} className={`history-item ${activeEnvId === env.id ? 'active' : ''}`} onClick={() => setActiveEnvId(env.id)}>
-                    <Globe size={14} /> <span style={{ marginLeft: 8 }}>{env.name}</span>
+                  <div key={env.id} className={`history-item history-item--split ${activeEnvId === env.id ? 'active' : ''}`} onClick={() => setActiveEnvId(env.id)}>
+                    <div className="history-item__meta">
+                      <Globe size={14} /> <span>{env.name}</span>
+                    </div>
+                    <button className="icon-button icon-button--compact" onClick={(e) => { e.stopPropagation(); onExportEnvironment(env); }} title="Export Environment">
+                      <Download size={12} />
+                    </button>
                   </div>
                 ))}
-                <button className="icon-button" style={{ margin: 12, width: 'calc(100% - 24px)' }} onClick={() => setActiveModal({
-                  title: 'New Environment', label: 'Name', value: '', onConfirm: async (val) => setEnvironments([...environments, await pytron.save_environment({ name: val, variables: {}, is_active: 0 })])
-                })}><Plus size={14} /> New Environment</button>
+                <div className="sidebar-actions">
+                  <button className="icon-button sidebar-actions__button" onClick={() => setActiveModal({
+                    title: 'New Environment', label: 'Name', value: '', onConfirm: async (val) => setEnvironments([...environments, await pytron.save_environment({ name: val, variables: {}, is_active: 0 })])
+                  })}><Plus size={14} /> New</button>
+                  <button className="icon-button sidebar-actions__button" onClick={onImportEnvironment} title="Import Environment"><Upload size={14} /> Import</button>
+                </div>
+
               </div>
             )}
           </div>

@@ -47,6 +47,198 @@
   font-weight: 600;
 }
 
+.response-section {
+  padding: 20px;
+}
+
+.response-header-key {
+  color: var(--primary);
+  font-weight: 700;
+  width: 30%;
+}
+
+.response-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: white;
+}
+
+.json-node--root {
+  padding-left: 0;
+}
+
+.json-line--leaf {
+  padding-left: 20px;
+}
+
+.json-toggle {
+  cursor: pointer;
+}
+
+.json-toggle-icon {
+  display: inline-block;
+  transform: rotate(90deg);
+  transition: transform 0.1s;
+  font-size: 0.6rem;
+  margin-right: 4px;
+}
+
+.json-toggle-icon.is-collapsed {
+  transform: rotate(0deg);
+}
+
+.json-visualizer {
+  padding: 20px;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.health-view {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.health-summary-row {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+.health-score-circle {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  border: 8px solid var(--border-color);
+  box-shadow: 0 0 20px rgba(255, 158, 0, 0.2);
+}
+
+.health-score-circle[data-score='good'] {
+  border-color: var(--success);
+  box-shadow: 0 0 20px rgba(0, 245, 212, 0.2);
+}
+
+.health-score-circle[data-score='warn'] {
+  border-color: var(--warning);
+}
+
+.health-score-circle[data-score='bad'] {
+  border-color: var(--danger);
+}
+
+.health-score-value {
+  font-size: 2.5rem;
+  font-weight: 900;
+}
+
+.health-score-label {
+  font-size: 0.65rem;
+  opacity: 0.6;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.health-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  flex: 1;
+}
+
+.health-stat-card {
+  background: rgba(255, 255, 255, 0.03);
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+}
+
+.health-stat-label {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.health-stat-value {
+  font-weight: 800;
+}
+
+.health-details-title {
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.health-issues-pill {
+  font-size: 0.7rem;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.health-issues-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.health-no-issues {
+  color: var(--success);
+  font-size: 0.9rem;
+}
+
+.health-issue-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-color);
+}
+
+.health-issue-card--high {
+  background: rgba(241, 91, 181, 0.05);
+  border-color: var(--danger);
+}
+
+.health-issue-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.health-issue-dot--security {
+  background: var(--danger);
+}
+
+.health-issue-dot--performance {
+  background: var(--warning);
+}
+
+.health-issue-copy {
+  flex: 1;
+}
+
+.health-issue-message {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.health-issue-meta {
+  font-size: 0.7rem;
+  opacity: 0.5;
+  text-transform: uppercase;
+}
+
 /* ── Status badge ── */
 .status-indicator {
   display: inline-flex;
