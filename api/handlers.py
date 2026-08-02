@@ -5,6 +5,7 @@ from core.utils import substitute_variables
 from core.requests_engine import send_request_advanced, run_load_test, send_request as sr_base
 from core.interceptor import start_proxy as sp_base, stop_proxy as stp_base, is_proxy_running
 from core.server_studio import ServerStudio
+from core.mcp_server import start_mcp_server, stop_mcp_server, get_mcp_status, get_mcp_config
 from core.models import Collection, Environment, HistoryItem, RequestPayload, AdvancedRequestPayload, LoadTestPayload, ScriptPayload, GrpcPayload
 from pydantic import validate_call, ValidationError
 logger = logging.getLogger('requests_wrapper')
@@ -85,6 +86,23 @@ def register_handlers(app):
     app.expose(server_studio.stop, name="stop_server")
     app.expose(server_studio.update_routes, name="update_server_routes")
     app.expose(server_studio.is_running, name="is_server_running")
+
+    # MCP Server
+    @app.expose(name="start_mcp_server")
+    def start_mcp_server_handler(port=8000):
+        return start_mcp_server(port)
+
+    @app.expose(name="stop_mcp_server")
+    def stop_mcp_server_handler():
+        return stop_mcp_server()
+
+    @app.expose(name="get_mcp_status")
+    def get_mcp_status_handler():
+        return get_mcp_status()
+
+    @app.expose(name="get_mcp_config")
+    def get_mcp_config_handler():
+        return get_mcp_config()
 
     # Script/gRPC (stubs for now or move logic)
     @app.expose

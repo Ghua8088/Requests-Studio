@@ -2,14 +2,21 @@
 // This file provides type definitions for the Pytron client.
 
 declare module 'pytron-client' {
-  export interface LoadTestPayload {
+  export interface RequestPayload {
     method?: string;
     url: string;
     headers?: string;
     body?: string;
     params?: string;
-    count?: number;
-    concurrency?: number;
+  }
+  export interface ScriptPayload {
+    script: string;
+    context: Record<string, any>;
+  }
+  export interface GrpcPayload {
+    url: string;
+    method: string;
+    data?: string;
   }
   export interface Environment {
     id?: number | null;
@@ -22,6 +29,15 @@ declare module 'pytron-client' {
     name: string;
     requests?: Record<string, any>[];
     parent_id?: number | null;
+  }
+  export interface LoadTestPayload {
+    method?: string;
+    url: string;
+    headers?: string;
+    body?: string;
+    params?: string;
+    count?: number;
+    concurrency?: number;
   }
   export interface HistoryItem {
     id?: number | null;
@@ -43,22 +59,6 @@ declare module 'pytron-client' {
     max_retries?: number;
     raise_for_status?: boolean;
     is_proxy_active?: boolean;
-  }
-  export interface RequestPayload {
-    method?: string;
-    url: string;
-    headers?: string;
-    body?: string;
-    params?: string;
-  }
-  export interface ScriptPayload {
-    script: string;
-    context: Record<string, any>;
-  }
-  export interface GrpcPayload {
-    url: string;
-    method: string;
-    data?: string;
   }
 
   export interface PytronClient {
@@ -219,6 +219,10 @@ declare module 'pytron-client' {
     stop_server(): Promise<any>;
     update_server_routes(routes: any): Promise<any>;
     is_server_running(): Promise<any>;
+    start_mcp_server(port?: any): Promise<any>;
+    stop_mcp_server(): Promise<any>;
+    get_mcp_status(): Promise<any>;
+    get_mcp_config(): Promise<any>;
     execute_script(script: string, context: Record<string, any>): Promise<any>;
     send_grpc_request(url: string, method: string, data?: string): Promise<any>;
     read_json_file(file_path: string): Promise<any>;
